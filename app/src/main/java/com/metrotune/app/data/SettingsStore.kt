@@ -29,6 +29,16 @@ data class TunerSettings(
     }
 }
 
+data class MetronomeSettings(
+    val volumePercent: Int = DEFAULT_VOLUME_PERCENT,
+) {
+    companion object {
+        const val MIN_VOLUME_PERCENT = 0
+        const val DEFAULT_VOLUME_PERCENT = 100
+        const val MAX_VOLUME_PERCENT = 200
+    }
+}
+
 class SettingsStore(context: Context) {
     private val store = context.applicationContext.dataStore
 
@@ -39,8 +49,22 @@ class SettingsStore(context: Context) {
     /** Id of the preset that was loaded or saved most recently; auto-loaded on the next launch. */
     val lastPresetId: Flow<Long?> = data.map { it[LAST_PRESET_ID] }.distinctUntilChanged()
 
+    val metronomeVolume: Flow<Int> = data.map { prefs ->
+        (prefs[METRONOME_VOLUME] ?: MetronomeSettings.DEFAULT_VOLUME_PERCENT)
+            .coerceIn(MetronomeSettings.MIN_VOLUME_PERCENT, MetronomeSettings.MAX_VOLUME_PERCENT)
+    }.distinctUntilChanged()
+
     suspend fun setLastPresetId(id: Long?) {
         store.edit { prefs -> if (id == null) prefs.remove(LAST_PRESET_ID) else prefs[LAST_PRESET_ID] = id }
+    }
+
+    suspend fun setMetronomeVolume(volumePercent: Int) {
+        store.edit { prefs ->
+            prefs[METRONOME_VOLUME] = volumePercent.coerceIn(
+                MetronomeSettings.MIN_VOLUME_PERCENT,
+                MetronomeSettings.MAX_VOLUME_PERCENT,
+            )
+        }
     }
 
     val tuner: Flow<TunerSettings> = data.map { prefs ->
@@ -67,6 +91,7 @@ class SettingsStore(context: Context) {
 
     private companion object {
         val LAST_PRESET_ID = longPreferencesKey("last_preset_id")
+        val METRONOME_VOLUME = intPreferencesKey("metronome_volume_percent")
         val TUNER_A4 = intPreferencesKey("tuner_a4_hz")
         val TUNER_INSTRUMENT = stringPreferencesKey("tuner_instrument")
         val TUNER_FLATS = booleanPreferencesKey("tuner_use_flats")

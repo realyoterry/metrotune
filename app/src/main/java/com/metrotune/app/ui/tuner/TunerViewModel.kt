@@ -38,6 +38,8 @@ class TunerViewModel(private val container: AppContainer) : ViewModel() {
     private val listening = MutableStateFlow(false)
     private val micError = MutableStateFlow(false)
     private val permissionRequested = MutableStateFlow(false)
+    private val pitchSamples = ArrayDeque<Double>()
+    private var smoothedFrequency: Double? = null
     private var job: Job? = null
 
     val uiState: StateFlow<TunerUiState> = combine(
@@ -63,10 +65,10 @@ class TunerViewModel(private val container: AppContainer) : ViewModel() {
         if (job?.isActive == true) return
         // The metronome's clicks would otherwise be picked up as a pitch.
         container.metronomeEngine.stop()
+        clearSmoothing()
         micError.value = false
         job = viewModelScope.launch {
             listening.value = true
-            var smoothed: Double? = null
             var lastVoicedAt = 0L
             try {
                 engine.pitches().collect { pitch ->
@@ -74,20 +76,17 @@ class TunerViewModel(private val container: AppContainer) : ViewModel() {
                     if (pitch == null) {
                         // Hold the last reading briefly so the display doesn't flicker between notes.
                         if (now - lastVoicedAt > HOLD_MS) {
-                            smoothed = null
+                            clearSmoothing()
                             frequency.value = null
                         }
-                    } else {
+                    } else if (pitch.confidence >= MIN_CONFIDENCE) {
                         val f = pitch.frequencyHz.toDouble()
-                        val previous = smoothed
-                        val next = if (previous != null && abs(12.0 * ln(f / previous) / ln(2.0)) < 0.7) {
-                            previous * 0.55 + f * 0.45
-                        } else {
-                            f
-                        }
-                        smoothed = next
+                        val next = stableFrequency(f)
                         lastVoicedAt = now
                         frequency.value = next
+                    } else if (now - lastVoicedAt > HOLD_MS) {
+                        clearSmoothing()
+                        frequency.value = null
                     }
                 }
             } catch (e: CancellationException) {
@@ -104,6 +103,8 @@ class TunerViewModel(private val container: AppContainer) : ViewModel() {
     fun stop() {
         job?.cancel()
         job = null
+        clearSmoothing()
+        frequency.value = null
     }
 
     fun selectInstrument(id: String) = update { it.copy(instrumentId = id) }
@@ -115,6 +116,32 @@ class TunerViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     private companion object {
-        const val HOLD_MS = 350L
+        const val HOLD_MS = 500L
+        const val MIN_CONFIDENCE = 0.55f
+        const val SAMPLE_COUNT = 7
+    }
+
+    private fun stableFrequency(frequencyHz: Double): Double {
+        var previous = smoothedFrequency
+        if (previous != null) {
+            val semitones = abs(12.0 * ln(frequencyHz / previous) / ln(2.0))
+            if (semitones > 12.0) {
+                clearSmoothing()
+                previous = null
+            }
+        }
+
+        pitchSamples.addLast(frequencyHz)
+        while (pitchSamples.size > SAMPLE_COUNT) pitchSamples.removeFirst()
+        val sorted = pitchSamples.sorted()
+        val median = sorted[sorted.size / 2]
+        val next = if (previous != null) previous * 0.35 + median * 0.65 else median
+        smoothedFrequency = next
+        return next
+    }
+
+    private fun clearSmoothing() {
+        pitchSamples.clear()
+        smoothedFrequency = null
     }
 }

@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -44,7 +45,7 @@ class MetronomeService : Service() {
         // Always enter the foreground first: startForegroundService() requires it within seconds.
         ServiceCompat.startForeground(
             this, NOTIFICATION_ID, buildNotification(),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
+            if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0,
         )
         watcher?.cancel()
         watcher = scope.launch {

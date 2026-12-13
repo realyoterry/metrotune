@@ -32,11 +32,15 @@
     <string name="beats_increase">More beats per bar</string>
     <string name="beats_value_desc">%1$d beats per bar</string>
     <string name="accents_title">Beat accents</string>
-    <string name="accents_hint">Tap a beat to cycle: muted, normal, accent</string>
+    <string name="metronome_volume">Metronome volume</string>
+    <string name="metronome_volume_percent">%1$d%%</string>
+    <string name="metronome_volume_desc">Metronome volume, from muted to boosted</string>
     <string name="accent_none">muted</string>
     <string name="accent_normal">normal</string>
     <string name="accent_high">accent</string>
     <string name="beat_desc">Beat %1$d, %2$s</string>
+    <string name="beat_indicator">Beat %1$d</string>
+    <string name="beat_indicator_playing">Beat %1$d, playing</string>
     <string name="preset_modified">modified</string>
 
     <!-- Presets -->

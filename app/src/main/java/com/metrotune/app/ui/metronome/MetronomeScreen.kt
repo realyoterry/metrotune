@@ -30,6 +30,8 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.VolumeDown
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -67,6 +69,7 @@ import androidx.core.content.ContextCompat
 import com.metrotune.app.R
 import com.metrotune.app.domain.Limits
 import com.metrotune.app.domain.TempoMarking
+import com.metrotune.app.data.MetronomeSettings
 import com.metrotune.app.ui.PresetNameDialog
 import com.metrotune.app.ui.RepeatIconButton
 import com.metrotune.app.ui.SectionCard
@@ -118,6 +121,9 @@ fun MetronomeScreen(
             Header(state = state, onSave = { showSaveDialog = true })
             TempoCard(
                 bpm = config.bpm,
+                beatCount = config.beatsPerBar,
+                currentBeat = state.currentBeat,
+                isPlaying = state.isPlaying,
                 onBpmChange = vm::setBpm,
                 onNudge = vm::nudgeBpm,
                 onTap = vm::tap,
@@ -132,18 +138,13 @@ fun MetronomeScreen(
             SectionCard(title = stringResource(R.string.accents_title)) {
                 BeatPads(
                     accents = config.accents,
-                    currentBeat = state.currentBeat,
-                    isPlaying = state.isPlaying,
                     onCycle = vm::cycleAccent,
                 )
-                Text(
-                    text = stringResource(R.string.accents_hint),
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
+            VolumeCard(
+                volumePercent = state.volumePercent,
+                onVolumeChange = vm::setVolumePercent,
+            )
             Spacer(Modifier.height(4.dp))
         }
         PlayButton(
@@ -220,13 +221,26 @@ private fun Header(state: MetronomeUiState, onSave: () -> Unit) {
 @Composable
 private fun TempoCard(
     bpm: Int,
+    beatCount: Int,
+    currentBeat: Int,
+    isPlaying: Boolean,
     onBpmChange: (Int) -> Unit,
     onNudge: (Int) -> Unit,
     onTap: () -> Unit,
     onEdit: () -> Unit,
 ) {
     SectionCard {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            BeatIndicators(
+                beatCount = beatCount,
+                currentBeat = currentBeat,
+                isPlaying = isPlaying,
+                modifier = Modifier.padding(vertical = 8.dp),
+            )
             Text(
                 text = bpm.toString(),
                 style = MaterialTheme.typography.displayLarge,
@@ -308,7 +322,9 @@ private fun TimeSignatureCard(
                 text = beats.toString(),
                 style = MaterialTheme.typography.displayMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.width(76.dp).semantics { contentDescription = beatsDescription },
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.width(100.dp).semantics { contentDescription = beatsDescription },
             )
             RepeatIconButton(
                 Icons.Rounded.Add, stringResource(R.string.beats_increase),
@@ -328,6 +344,29 @@ private fun TimeSignatureCard(
             onSelect = onNoteValueChange,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+@Composable
+private fun VolumeCard(volumePercent: Int, onVolumeChange: (Int) -> Unit) {
+    SectionCard(title = stringResource(R.string.metronome_volume)) {
+        Text(
+            text = stringResource(R.string.metronome_volume_percent, volumePercent),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.End),
+        )
+        val description = stringResource(R.string.metronome_volume_desc)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.VolumeDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Slider(
+                value = volumePercent.toFloat(),
+                onValueChange = { onVolumeChange(it.roundToInt()) },
+                valueRange = MetronomeSettings.MIN_VOLUME_PERCENT.toFloat()..MetronomeSettings.MAX_VOLUME_PERCENT.toFloat(),
+                modifier = Modifier.weight(1f).semantics { contentDescription = description },
+            )
+            Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

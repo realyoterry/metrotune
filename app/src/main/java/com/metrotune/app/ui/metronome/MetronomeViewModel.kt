@@ -3,6 +3,7 @@ package com.metrotune.app.ui.metronome
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.metrotune.app.data.MetronomeSettings
 import com.metrotune.app.AppContainer
 import com.metrotune.app.domain.MetronomeConfig
 import com.metrotune.app.domain.Preset
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 
 data class MetronomeUiState(
     val config: MetronomeConfig = MetronomeConfig(),
+    val volumePercent: Int = MetronomeSettings.DEFAULT_VOLUME_PERCENT,
     val isPlaying: Boolean = false,
     val currentBeat: Int = -1,
     val presets: List<Preset> = emptyList(),
@@ -46,15 +48,18 @@ class MetronomeViewModel(container: AppContainer) : ViewModel() {
     private val tapTempo = TapTempo()
 
     private val config = MutableStateFlow(MetronomeConfig())
+    private val volumePercent = MutableStateFlow(MetronomeSettings.DEFAULT_VOLUME_PERCENT)
     private val activePresetId = MutableStateFlow<Long?>(null)
 
     private val presets = repository.presets.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    private val playbackSettings = combine(config, volumePercent) { cfg, volume -> cfg to volume }
 
     val uiState: StateFlow<MetronomeUiState> = combine(
-        config, engine.isPlaying, engine.currentBeat, presets, activePresetId,
-    ) { cfg, playing, beat, list, activeId ->
+        playbackSettings, engine.isPlaying, engine.currentBeat, presets, activePresetId,
+    ) { (cfg, volume), playing, beat, list, activeId ->
         MetronomeUiState(
             config = cfg,
+            volumePercent = volume,
             isPlaying = playing,
             currentBeat = beat,
             presets = list,
@@ -66,9 +71,14 @@ class MetronomeViewModel(container: AppContainer) : ViewModel() {
     val events: SharedFlow<MetronomeEvent> = _events.asSharedFlow()
 
     init {
-        // Keep the audio engine in sync with the UI state (also while stopped, so Play starts instantly).
+        // Keep the audio engine in sync with settings, also while stopped so playback starts ready.
         viewModelScope.launch {
-            config.collect { engine.updateConfig(it.bpm, it.accents) }
+            playbackSettings.collect { (cfg, volume) ->
+                engine.updateConfig(cfg.bpm, cfg.accents, volume / 100f)
+            }
+        }
+        viewModelScope.launch {
+            settings.metronomeVolume.collect { volumePercent.value = it }
         }
         // Auto-load the last-used preset.
         viewModelScope.launch {
@@ -97,6 +107,14 @@ class MetronomeViewModel(container: AppContainer) : ViewModel() {
     fun setBeatsPerBar(count: Int) = config.update { it.withBeats(count) }
     fun setNoteValue(value: Int) = config.update { it.withNoteValue(value) }
     fun cycleAccent(index: Int) = config.update { it.withAccentCycledAt(index) }
+    fun setVolumePercent(value: Int) {
+        val volume = value.coerceIn(
+            MetronomeSettings.MIN_VOLUME_PERCENT,
+            MetronomeSettings.MAX_VOLUME_PERCENT,
+        )
+        volumePercent.value = volume
+        viewModelScope.launch { settings.setMetronomeVolume(volume) }
+    }
 
     // --- Transport -------------------------------------------------------------------------
 

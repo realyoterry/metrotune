@@ -10,7 +10,9 @@ import com.metrotune.app.domain.AccentLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * Sample-accurate metronome.
@@ -25,12 +27,16 @@ class MetronomeEngine(context: Context) {
     private val appContext = context.applicationContext
     private val lock = Any()
 
-    private class Run { @Volatile var active = true }
+    private class Run {
+        @Volatile var active = true
+        var restartAfterStop = false
+    }
 
     private var currentRun: Run? = null
 
     @Volatile private var bpm = 120
     @Volatile private var accentCodes = intArrayOf(2, 1, 1, 1)
+    @Volatile private var volumeGain = 1f
 
     private val _isPlaying = MutableStateFlow(false)
     val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
@@ -41,33 +47,46 @@ class MetronomeEngine(context: Context) {
 
     val currentBpm: Int get() = bpm
 
-    fun updateConfig(bpm: Int, accents: List<AccentLevel>) {
+    fun updateConfig(bpm: Int, accents: List<AccentLevel>, volumeGain: Float = 1f) {
         this.bpm = bpm.coerceAtLeast(1)
         this.accentCodes = IntArray(accents.size) { accents[it].code }.takeIf { it.isNotEmpty() } ?: intArrayOf(2)
+        this.volumeGain = volumeGain.coerceIn(0f, 2f)
     }
 
     fun start() {
-        val run: Run
+        var runToLaunch: Run? = null
         synchronized(lock) {
-            if (currentRun != null) return
-            run = Run()
-            currentRun = run
-            _isPlaying.value = true
+            val run = currentRun
+            if (run == null) {
+                runToLaunch = Run().also {
+                    currentRun = it
+                    _isPlaying.value = true
+                }
+            } else if (!run.active) {
+                run.restartAfterStop = true
+                _isPlaying.value = true
+            }
         }
-        Thread({ renderLoop(run) }, "MetronomeAudio").apply { isDaemon = true }.start()
-        MetronomeService.start(appContext)
+        runToLaunch?.let(::launchRun)
     }
 
     fun stop() {
         synchronized(lock) {
-            currentRun?.active = false
-            currentRun = null
+            currentRun?.apply {
+                active = false
+                restartAfterStop = false
+            }
             _isPlaying.value = false
             _currentBeat.value = -1
         }
     }
 
     fun toggle() = if (_isPlaying.value) stop() else start()
+
+    private fun launchRun(run: Run) {
+        Thread({ renderLoop(run) }, "MetronomeAudio").apply { isDaemon = true }.start()
+        MetronomeService.start(appContext)
+    }
 
     private fun renderLoop(run: Run) {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
@@ -101,7 +120,7 @@ class MetronomeEngine(context: Context) {
                 .setBufferSizeInBytes(bufferBytes)
                 .build()
         } catch (e: Exception) {
-            failIfCurrent(run)
+            finishRun(run)
             return
         }
 
@@ -123,6 +142,7 @@ class MetronomeEngine(context: Context) {
             track.play()
             while (run.active) {
                 val bpmNow = bpm
+                val gainNow = volumeGain
                 val interval = sampleRate * 60.0 / bpmNow
                 if (bpmNow != lastBpm) {
                     // Re-anchor on the last beat so tempo changes take effect on the very next beat.
@@ -153,7 +173,7 @@ class MetronomeEngine(context: Context) {
                         sample = current[clickPos++].toInt()
                         if (clickPos >= current.size) click = null
                     }
-                    buffer[i] = sample.toShort()
+                    buffer[i] = applyVolume(sample, gainNow)
                 }
 
                 val written = track.write(buffer, 0, chunkFrames)
@@ -180,18 +200,39 @@ class MetronomeEngine(context: Context) {
             } catch (_: Exception) {
             }
             track.release()
-            failIfCurrent(run)
+            finishRun(run)
         }
     }
 
-    /** Resets state if this run ended on its own (init failure / write error) rather than via stop(). */
-    private fun failIfCurrent(run: Run) {
+    private fun applyVolume(sample: Int, gain: Float): Short {
+        val normalized = sample / Short.MAX_VALUE.toFloat()
+        val adjusted = if (gain <= 1f) {
+            normalized * gain
+        } else {
+            // Soft-limit boosts to avoid hard clipping in the PCM output.
+            normalized * gain / (1f + (gain - 1f) * abs(normalized))
+        }
+        return (adjusted * Short.MAX_VALUE).roundToInt()
+            .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            .toShort()
+    }
+
+    /** A queued restart starts only after the previous run has released its AudioTrack. */
+    private fun finishRun(run: Run) {
+        var nextRun: Run? = null
         synchronized(lock) {
             if (currentRun === run) {
-                currentRun = null
-                _isPlaying.value = false
-                _currentBeat.value = -1
+                if (run.restartAfterStop) {
+                    nextRun = Run()
+                    currentRun = nextRun
+                    _isPlaying.value = true
+                } else {
+                    currentRun = null
+                    _isPlaying.value = false
+                    _currentBeat.value = -1
+                }
             }
         }
+        nextRun?.let(::launchRun)
     }
 }
