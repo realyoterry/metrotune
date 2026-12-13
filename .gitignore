@@ -1,0 +1,53 @@
+# ── Gradle ────────────────────────────────────────────
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+
+# ── Android / local config ────────────────────────────
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+captures/
+.externalNativeBuild/
+.cxx/
+lint-results*.xml
+lint-results*.html
+*.log
+
+# ── Signing material: NEVER commit ────────────────────
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+google-services.json
+service-account*.json
+
+# ── IDEs ──────────────────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.fleet/
+.project
+.classpath
+.settings/
+
+# ── OS cruft ──────────────────────────────────────────
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*~
+*.swp
+
+# ── Misc ──────────────────────────────────────────────
+.env
+*.hprof
