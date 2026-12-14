@@ -64,8 +64,8 @@ class DomainTest {
         assertNull(tap.tap(10_000))
     }
 
-    @Test fun italianTempoMarkingIsLowercase() {
-        assertEquals("prestissimo", TempoMarking.forBpm(200))
+    @Test fun italianTempoMarkingCapitalizesFirstLetter() {
+        assertEquals("Prestissimo", TempoMarking.forBpm(200))
     }
 
     @Test fun concertA4IsInTune() {
