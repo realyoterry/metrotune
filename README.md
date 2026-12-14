@@ -1,8 +1,8 @@
-# MetroTune
+# Tunome
 
 A dark-themed Android app that combines a **sample-accurate metronome**, a **chromatic tuner with instrument transposition**, and a **named preset manager** in one place. Built with Kotlin, Jetpack Compose and Material 3.
 
-> Package: `com.metrotune.app` · Min SDK 26 (Android 8.0) · Target/Compile SDK 35
+> Package: `com.tunome.app` · Min SDK 26 (Android 8.0) · Target/Compile SDK 35
 
 ---
 
@@ -50,15 +50,15 @@ A dark-themed Android app that combines a **sample-accurate metronome**, a **chr
 
 ## Direct downloads
 
-Download the latest signed APK from [GitHub Releases](https://github.com/realyoterry/MetroTune/releases/latest). On your Android device, open the downloaded APK and follow the prompts to install it. Android may ask you to allow installs from your browser or file manager.
+Download the latest signed APK from [GitHub Releases](https://github.com/realyoterry/tunome/releases/latest). On your Android device, open the downloaded APK and follow the prompts to install it. Android may ask you to allow installs from your browser or file manager.
 
 ## Build & run
 
 **Requirements:** Android Studio or JDK 17 + the Android SDK with platform 35.
 
 ```bash
-git clone https://github.com/realyoterry/MetroTune.git
-cd MetroTune
+git clone https://github.com/realyoterry/tunome.git
+cd tunome
 ```
 
 Windows PowerShell:
@@ -84,9 +84,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development and validation steps and 
 ## Architecture
 
 ```
-app/src/main/java/com/metrotune/app
+app/src/main/java/com/tunome/app
 ├── MainActivity.kt          Edge-to-edge host for Compose
-├── MetroTuneApp.kt          Application + AppContainer (manual DI)
+├── TunomeApp.kt             Application + AppContainer (manual DI)
 ├── domain/                  Pure Kotlin, no Android imports -> unit-testable
 │   ├── MetronomeModels.kt   AccentLevel, MetronomeConfig, Preset, TapTempo, TempoMarking
 │   ├── PitchMath.kt         Frequency -> note/cents, transposing instruments
@@ -106,13 +106,13 @@ app/src/main/java/com/metrotune/app
     ├── presets/             PresetsScreen (swipe-to-delete, rename)
     ├── tuner/               TunerScreen, TunerGauge, TunerViewModel
     ├── Components.kt        SectionCard, RepeatIconButton, SegmentedPills, name dialog
-    └── MetroTuneRoot.kt     Scaffold, bottom navigation, snackbar events
+    └── TunomeRoot.kt        Scaffold, bottom navigation, snackbar events
 ```
 
 Data flow: `UI → ViewModel (StateFlow<UiState>) → Engine / Repository`. Screens receive state and callbacks; ViewModels own application state, and engines own audio hardware.
 
 ### How the metronome stays accurate
-Timer-based metronomes (`Handler.postDelayed`, `delay()`) drift and jitter because the scheduler is not real-time. MetroTune instead treats the **audio stream itself as the clock**:
+Timer-based metronomes (`Handler.postDelayed`, `delay()`) drift and jitter because the scheduler is not real-time. Tunome instead treats the **audio stream itself as the clock**:
 
 1. A dedicated thread (`THREAD_PRIORITY_URGENT_AUDIO`) writes small chunks (one hardware burst) into an `AudioTrack`.
 2. Beat positions are absolute **frame indices** (stored as a `Double` so tempo is exact, not rounded to whole samples). A click is mixed in at the exact frame where a beat falls.

@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MetroTune"
+rootProject.name = "Tunome"
 include(":app")

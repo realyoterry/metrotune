@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MetroTune</string>
+    <string name="app_name">Tunome</string>
 
     <!-- Navigation -->
     <string name="tab_metronome">Metronome</string>

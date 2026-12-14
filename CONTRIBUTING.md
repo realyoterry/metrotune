@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions to MetroTune are welcome. For bugs or feature ideas, open a GitHub issue first so the change can be discussed before implementation.
+Contributions to Tunome are welcome. For bugs or feature ideas, open a GitHub issue first so the change can be discussed before implementation.
 
 ## Development setup
 

@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.metrotune.app"
+    namespace = "com.tunome.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.metrotune.app"
+        applicationId = "com.tunome.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 2

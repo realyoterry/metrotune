@@ -4,7 +4,7 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "com.metrotune.app",
+  "applicationId": "com.tunome.app",
   "variantName": "release",
   "elements": [
     {
