@@ -11,7 +11,7 @@ A dark-themed Android app that combines a **sample-accurate metronome**, a **chr
 ### Metronome
 - **Tempo 1–500 BPM** via slider, `−` / `+` buttons (press and hold to repeat and accelerate), direct numeric entry (tap the big number) and **Tap Tempo** (averages the last 6 taps, resets after a 2 s pause).
 - **Time signature**: 1–16 beats per bar, note value 2 / 4 / 8 / 16.
-- **Per-beat accent customiser**: tap a beat pad to cycle `NONE` (muted) → `NORMAL` (800 Hz) → `HIGH` (1200 Hz) → `NONE`. The pad fill shows the level at a glance.
+- **Per-beat accent customiser**: tap a beat pad to cycle `NONE` (muted) → `NORMAL` (1400 Hz) → `HIGH` (2100 Hz) → `NONE`. The pad fill shows the level at a glance.
 - Changing the numerator **resizes the pattern and keeps the accents you already set**; new beats start as `NORMAL`.
 - **Beat indicators above the tempo readout** show each beat; the active beat animates in sync with the audio output position, not a UI timer. Accent pads stay visually steady during playback.
 - **Adjustable volume** from muted to 200%, with boosted levels softly limited to reduce clipping. Volume applies live, is saved in DataStore, and is global rather than part of a preset.
@@ -140,7 +140,7 @@ Timer-based metronomes (`Handler.postDelayed`, `delay()`) drift and jitter becau
 
 ## Testing
 
-`app/src/test/.../DomainTest.kt` covers accent resizing and cycling, preset (de)serialisation, config clamping, tap tempo, note/cents maths, clarinet/sax transposition, and YIN accuracy (within 3 cents from 82 Hz to 1.76 kHz, plus silence rejection).
+`app/src/test/.../DomainTest.kt` covers accent resizing and cycling, preset (de)serialisation, config clamping, tap tempo, note/cents maths, clarinet/sax transposition, and YIN accuracy (within 3 cents from 82 Hz to 1.76 kHz, plus silence rejection). `ClickSynthTest.kt` checks that the click waveform includes an audible reflection tail.
 
 Windows PowerShell:
 

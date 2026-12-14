@@ -14,8 +14,8 @@ object Limits {
 /** Loudness / pitch class of a single beat. Tapping a beat cycles NONE -> NORMAL -> HIGH -> NONE. */
 enum class AccentLevel(val code: Int, val clickFrequencyHz: Float?) {
     NONE(0, null),
-    NORMAL(1, 800f),
-    HIGH(2, 1200f);
+    NORMAL(1, 1400f),
+    HIGH(2, 2100f);
 
     fun next(): AccentLevel = when (this) {
         NONE -> NORMAL

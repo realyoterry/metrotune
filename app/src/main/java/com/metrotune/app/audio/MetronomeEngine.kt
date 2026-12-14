@@ -124,8 +124,8 @@ class MetronomeEngine(context: Context) {
             return
         }
 
-        val normalClick = ClickSynth.render(AccentLevel.NORMAL.clickFrequencyHz!!, sampleRate, 0.80f)
-        val highClick = ClickSynth.render(AccentLevel.HIGH.clickFrequencyHz!!, sampleRate, 0.95f)
+        val normalClick = ClickSynth.render(AccentLevel.NORMAL.clickFrequencyHz!!, sampleRate, 0.90f)
+        val highClick = ClickSynth.render(AccentLevel.HIGH.clickFrequencyHz!!, sampleRate, 1.0f)
         val buffer = ShortArray(chunkFrames)
 
         var framesWritten = 0L          // frames handed to the track so far (absolute timeline)
