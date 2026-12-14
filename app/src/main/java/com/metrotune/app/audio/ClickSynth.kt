@@ -8,7 +8,7 @@ import kotlin.math.sin
 object ClickSynth {
     private const val DURATION_SEC = 0.105
     private const val ATTACK_SEC = 0.0005
-    private const val DECAY_SEC = 0.012
+    private const val DECAY_SEC = 0.016
     private const val RELEASE_SAMPLES = 96
     private val reflectionDelaysSec = doubleArrayOf(0.026, 0.048, 0.071)
     private val reflectionGains = doubleArrayOf(0.18, 0.10, 0.055)
@@ -37,7 +37,7 @@ object ClickSynth {
 
     private fun toneAt(frequencyHz: Float, timeSec: Double): Double {
         val phase = 2.0 * PI * frequencyHz * timeSec
-        return sin(phase) + 0.35 * sin(2.0 * phase) + 0.20 * sin(3.0 * phase)
+        return sin(phase) + 0.40 * sin(2.0 * phase) + 0.14 * sin(3.0 * phase)
     }
 
     private fun envelope(timeSec: Double, sampleIndex: Int, attack: Int): Double {

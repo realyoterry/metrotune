@@ -11,7 +11,7 @@ A dark-themed Android app that combines a **sample-accurate metronome**, a **chr
 ### Metronome
 - **Tempo 1–500 BPM** via slider, `−` / `+` buttons (press and hold to repeat and accelerate), direct numeric entry (tap the big number) and **Tap Tempo** (averages the last 6 taps, resets after a 2 s pause).
 - **Time signature**: 1–16 beats per bar, note value 2 / 4 / 8 / 16.
-- **Per-beat accent customiser**: tap a beat pad to cycle `NONE` (muted) → `NORMAL` (1400 Hz) → `HIGH` (2100 Hz) → `NONE`. The pad fill shows the level at a glance.
+- **Per-beat accent customiser**: tap a beat pad to cycle `NONE` (muted) → `NORMAL` (1000 Hz) → `HIGH` (1500 Hz) → `NONE`. The pad fill shows the level at a glance.
 - Changing the numerator **resizes the pattern and keeps the accents you already set**; new beats start as `NORMAL`.
 - **Beat indicators above the tempo readout** show each beat; the active beat animates in sync with the audio output position, not a UI timer. Accent pads stay visually steady during playback.
 - **Adjustable volume** from muted to 200%, with boosted levels softly limited to reduce clipping. Volume applies live, is saved in DataStore, and is global rather than part of a preset.
@@ -29,17 +29,15 @@ A dark-themed Android app that combines a **sample-accurate metronome**, a **chr
 ### Chromatic tuner
 - Smooth `RECORD_AUDIO` permission flow with a clear fallback card (explanation → request → "Open app settings" when permanently denied).
 - Real-time pitch detection (YIN): note name + octave, frequency in Hz, and an animated **cents gauge from −50 to +50** that turns **green within ±5 cents**. Confidence filtering and a seven-sample median help stabilize readings.
-- **Transposition** for B♭ / A / E♭ clarinet, bass clarinet, B♭ trumpet, soprano / alto / tenor / baritone sax, French horn, English horn, piccolo, or concert pitch. When transposing, the written note is shown large and the sounding (concert) note underneath.
+- **Transposition picker grouped by key**: C (concert pitch, piccolo), B♭ (clarinet, bass clarinet, trumpet / cornet, soprano and tenor sax), A (clarinet), E♭ (clarinet, alto and baritone sax), and F (French and English horn). When transposing, the written note is shown large and the sounding (concert) note underneath.
 - Adjustable **A4 reference (400–480 Hz)** and **♯ / ♭ spelling**; both persist in DataStore.
 - The metronome is stopped when the tuner starts listening so its clicks are not detected as a note. Microphone samples are analyzed on-device while listening and are not recorded or uploaded.
-
----
 
 ## Tech stack
 
 | Area | Choice |
 |---|---|
-| Language / UI | Kotlin 2.0, Jetpack Compose, Material 3 (BOM 2024.12.01) |
+| Language / UI | Kotlin 2.0, Jetpack Compose, Material 3 (BOM 2024.12.01), bundled Lato font |
 | Architecture | MVVM with unidirectional data flow (`StateFlow` + `SharedFlow` events) |
 | Persistence | Room 2.6 (presets), Preferences DataStore (last preset, tuner settings and metronome volume) |
 | Audio out | `AudioTrack`, `PERFORMANCE_MODE_LOW_LATENCY`, 16-bit mono PCM |
@@ -50,13 +48,9 @@ A dark-themed Android app that combines a **sample-accurate metronome**, a **chr
 | Tests | JUnit 4 (domain logic + pitch detector on the JVM) |
 | CI | GitHub Actions (unit tests, lint and debug APK artifact on pushes to `main` and pull requests) |
 
----
-
-### Direct downloads
+## Direct downloads
 
 Download the latest signed APK from [GitHub Releases](https://github.com/realyoterry/MetroTune/releases/latest). On your Android device, open the downloaded APK and follow the prompts to install it. Android may ask you to allow installs from your browser or file manager.
-
----
 
 ## Build & run
 
@@ -86,8 +80,6 @@ macOS / Linux:
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development and validation steps and [SECURITY.md](SECURITY.md) for vulnerability reporting.
-
----
 
 ## Architecture
 
@@ -136,8 +128,6 @@ Timer-based metronomes (`Handler.postDelayed`, `delay()`) drift and jitter becau
 ### Presets
 `PresetEntity` stores `bpm`, `beatsPerBar`, `noteValue` and the accent list as comma-separated codes. Names are unique and case-insensitive. The last-used preset id and metronome volume live in DataStore; the preset id is resolved on startup, and cleared if its preset has been deleted. Volume is global and is not included in presets.
 
----
-
 ## Testing
 
 `app/src/test/.../DomainTest.kt` covers accent resizing and cycling, preset (de)serialisation, config clamping, tap tempo, note/cents maths, clarinet/sax transposition, and YIN accuracy (within 3 cents from 82 Hz to 1.76 kHz, plus silence rejection). `ClickSynthTest.kt` checks that the click waveform includes an audible reflection tail.
@@ -153,8 +143,6 @@ macOS / Linux:
 ```bash
 ./gradlew testDebugUnitTest
 ```
-
----
 
 ## Roadmap ideas
 - Subdivisions (eighths / triplets / sixteenths) and polyrhythms

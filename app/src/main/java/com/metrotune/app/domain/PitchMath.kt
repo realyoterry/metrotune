@@ -13,26 +13,33 @@ data class Transposition(
     val label: String,
     val detail: String,
     val semitones: Int,
+    val key: String,
 )
 
+data class TranspositionKey(val key: String, val instruments: List<Transposition>)
+
 object Instruments {
-    val concert = Transposition("concert", "Concert pitch (C)", "Flute, violin, piano, voice, guitar", 0)
+    val concert = Transposition("concert", "Concert pitch", "Flute, violin, piano, voice, guitar", 0, "C")
 
     val all: List<Transposition> = listOf(
         concert,
-        Transposition("bb_clarinet", "Clarinet in B♭", "Written C sounds B♭ (down a major 2nd)", 2),
-        Transposition("a_clarinet", "Clarinet in A", "Written C sounds A (down a minor 3rd)", 3),
-        Transposition("eb_clarinet", "Clarinet in E♭", "Written C sounds E♭ (up a minor 3rd)", -3),
-        Transposition("bass_clarinet", "Bass clarinet in B♭", "Written C sounds B♭ an octave and a 2nd lower", 14),
-        Transposition("bb_trumpet", "Trumpet / Cornet in B♭", "Written C sounds B♭", 2),
-        Transposition("soprano_sax", "Soprano sax (B♭)", "Written C sounds B♭", 2),
-        Transposition("alto_sax", "Alto sax (E♭)", "Written C sounds E♭ (down a major 6th)", 9),
-        Transposition("tenor_sax", "Tenor sax (B♭)", "Written C sounds B♭ an octave and a 2nd lower", 14),
-        Transposition("bari_sax", "Baritone sax (E♭)", "Written C sounds E♭ an octave and a 6th lower", 21),
-        Transposition("f_horn", "French horn (F)", "Written C sounds F (down a perfect 5th)", 7),
-        Transposition("english_horn", "English horn (F)", "Written C sounds F (down a perfect 5th)", 7),
-        Transposition("piccolo", "Piccolo", "Sounds an octave above written", -12),
+        Transposition("bb_clarinet", "Clarinet", "Sounds a major 2nd lower", 2, "B♭"),
+        Transposition("a_clarinet", "Clarinet", "Sounds a minor 3rd lower", 3, "A"),
+        Transposition("eb_clarinet", "Clarinet", "Sounds a minor 3rd higher", -3, "E♭"),
+        Transposition("bass_clarinet", "Bass clarinet", "Sounds an octave and a major 2nd lower", 14, "B♭"),
+        Transposition("bb_trumpet", "Trumpet / Cornet", "Sounds a major 2nd lower", 2, "B♭"),
+        Transposition("soprano_sax", "Soprano sax", "Sounds a major 2nd lower", 2, "B♭"),
+        Transposition("alto_sax", "Alto sax", "Sounds a major 6th lower", 9, "E♭"),
+        Transposition("tenor_sax", "Tenor sax", "Sounds an octave and a major 2nd lower", 14, "B♭"),
+        Transposition("bari_sax", "Baritone sax", "Sounds an octave and a major 6th lower", 21, "E♭"),
+        Transposition("f_horn", "French horn", "Sounds a perfect 5th lower", 7, "F"),
+        Transposition("english_horn", "English horn", "Sounds a perfect 5th lower", 7, "F"),
+        Transposition("piccolo", "Piccolo", "Sounds an octave above written", -12, "C"),
     )
+
+    val byKey: List<TranspositionKey> = all
+        .groupBy(Transposition::key)
+        .map { (key, instruments) -> TranspositionKey(key, instruments) }
 
     fun byId(id: String?): Transposition = all.firstOrNull { it.id == id } ?: concert
 }

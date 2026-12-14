@@ -6,6 +6,7 @@ import com.metrotune.app.domain.MetronomeConfig
 import com.metrotune.app.domain.PitchDetector
 import com.metrotune.app.domain.PitchMath
 import com.metrotune.app.domain.TapTempo
+import com.metrotune.app.domain.TempoMarking
 import com.metrotune.app.domain.decodeAccents
 import com.metrotune.app.domain.encode
 import com.metrotune.app.domain.resizeAccents
@@ -63,6 +64,10 @@ class DomainTest {
         assertNull(tap.tap(10_000))
     }
 
+    @Test fun italianTempoMarkingIsLowercase() {
+        assertEquals("prestissimo", TempoMarking.forBpm(200))
+    }
+
     @Test fun concertA4IsInTune() {
         val reading = PitchMath.analyse(440.0)
         assertEquals("A4", reading.label)
@@ -77,6 +82,18 @@ class DomainTest {
 
     @Test fun altoSaxTransposesUpAMajorSixth() {
         assertEquals("C4", PitchMath.analyse(155.56, 440.0, Instruments.byId("alto_sax").semitones).label)
+    }
+
+    @Test fun instrumentsAreGroupedByKeyWithoutDroppingChoices() {
+        assertEquals(listOf("C", "B♭", "A", "E♭", "F"), Instruments.byKey.map { it.key })
+        assertEquals(
+            Instruments.all.map { it.id }.toSet(),
+            Instruments.byKey.flatMap { it.instruments }.map { it.id }.toSet(),
+        )
+        assertEquals(
+            listOf("Clarinet", "Bass clarinet", "Trumpet / Cornet", "Soprano sax", "Tenor sax"),
+            Instruments.byKey.single { it.key == "B♭" }.instruments.map { it.label },
+        )
     }
 
     @Test fun yinFindsFrequencyWithinThreeCents() {

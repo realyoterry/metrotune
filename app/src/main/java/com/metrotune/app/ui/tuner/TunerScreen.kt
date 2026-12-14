@@ -327,7 +327,12 @@ private fun InstrumentPicker(selectedId: String, onSelect: (String) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(selected.label, style = MaterialTheme.typography.titleMedium)
+                    Text(selected.key, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = selected.label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Text(
                         text = selected.detail,
                         style = MaterialTheme.typography.bodySmall,
@@ -338,28 +343,36 @@ private fun InstrumentPicker(selectedId: String, onSelect: (String) -> Unit) {
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            Instruments.all.forEach { instrument ->
-                DropdownMenuItem(
-                    text = {
-                        Column(Modifier.widthIn(max = 280.dp)) {
-                            Text(instrument.label, style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                instrument.detail,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    trailingIcon = {
-                        if (instrument.id == selectedId) {
-                            Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        }
-                    },
-                    onClick = {
-                        onSelect(instrument.id)
-                        expanded = false
-                    },
+            Instruments.byKey.forEach { group ->
+                Text(
+                    text = group.key,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
                 )
+                group.instruments.forEach { instrument ->
+                    DropdownMenuItem(
+                        text = {
+                            Column(Modifier.widthIn(max = 280.dp)) {
+                                Text(instrument.label, style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    instrument.detail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
+                        trailingIcon = {
+                            if (instrument.id == selectedId) {
+                                Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            }
+                        },
+                        onClick = {
+                            onSelect(instrument.id)
+                            expanded = false
+                        },
+                    )
+                }
             }
         }
     }

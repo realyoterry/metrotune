@@ -8,9 +8,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrotune.app.R
 
 // Palette: deep blue-black surfaces, periwinkle primary, amber accent, mint for "in tune".
 val Ink = Color(0xFF0A0D12)
@@ -57,15 +60,46 @@ private val MetroTuneColors = darkColorScheme(
     onError = Color(0xFF2B0000),
 )
 
-private val MetroTuneTypography = Typography(
-    displayLarge = TextStyle(fontWeight = FontWeight.Light, fontSize = 96.sp, lineHeight = 100.sp, letterSpacing = (-2).sp),
-    displayMedium = TextStyle(fontWeight = FontWeight.Light, fontSize = 72.sp, lineHeight = 76.sp, letterSpacing = (-1).sp),
-    headlineMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 34.sp),
-    titleLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp),
-    titleMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.1.sp),
-    labelLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.2.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 1.2.sp),
+private val MetroTuneFontFamily = FontFamily(
+    Font(R.font.lato_regular, FontWeight.Normal),
+    Font(R.font.lato_bold, FontWeight.Bold),
 )
+
+private val DefaultTypography = Typography()
+
+private val MetroTuneTypography = Typography(
+    displayLarge = DefaultTypography.displayLarge.copy(
+        fontWeight = FontWeight.Light, fontSize = 96.sp, lineHeight = 100.sp, letterSpacing = (-2).sp,
+    ).withMetroTuneFont(),
+    displayMedium = DefaultTypography.displayMedium.copy(
+        fontWeight = FontWeight.Light, fontSize = 72.sp, lineHeight = 76.sp, letterSpacing = (-1).sp,
+    ).withMetroTuneFont(),
+    displaySmall = DefaultTypography.displaySmall.withMetroTuneFont(),
+    headlineLarge = DefaultTypography.headlineLarge.withMetroTuneFont(),
+    headlineMedium = DefaultTypography.headlineMedium.copy(
+        fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 34.sp,
+    ).withMetroTuneFont(),
+    headlineSmall = DefaultTypography.headlineSmall.withMetroTuneFont(),
+    titleLarge = DefaultTypography.titleLarge.copy(
+        fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp,
+    ).withMetroTuneFont(),
+    titleMedium = DefaultTypography.titleMedium.copy(
+        fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.1.sp,
+    ).withMetroTuneFont(),
+    titleSmall = DefaultTypography.titleSmall.withMetroTuneFont(),
+    bodyLarge = DefaultTypography.bodyLarge.withMetroTuneFont(),
+    bodyMedium = DefaultTypography.bodyMedium.withMetroTuneFont(),
+    bodySmall = DefaultTypography.bodySmall.withMetroTuneFont(),
+    labelLarge = DefaultTypography.labelLarge.copy(
+        fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.2.sp,
+    ).withMetroTuneFont(),
+    labelMedium = DefaultTypography.labelMedium.copy(
+        fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 1.2.sp,
+    ).withMetroTuneFont(),
+    labelSmall = DefaultTypography.labelSmall.withMetroTuneFont(),
+)
+
+private fun TextStyle.withMetroTuneFont(): TextStyle = copy(fontFamily = MetroTuneFontFamily)
 
 private val MetroTuneShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),

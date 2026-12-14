@@ -9,7 +9,7 @@ class ClickSynthTest {
     @Test
     fun clickHasAudibleReflectionsAfterTheInitialTone() {
         val sampleRate = 48_000
-        val samples = ClickSynth.render(1400f, sampleRate, 0.9f)
+        val samples = ClickSynth.render(1000f, sampleRate, 0.9f)
 
         assertTrue("click should include its reflection tail", samples.size > sampleRate / 12)
         assertTrue("late reflections should remain audible", rms(samples, sampleRate, 0.072, 0.092) > 250.0)

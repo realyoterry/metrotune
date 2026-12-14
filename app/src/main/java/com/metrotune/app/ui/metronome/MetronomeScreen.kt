@@ -260,7 +260,7 @@ private fun TempoCard(
                     color = MaterialTheme.colorScheme.outline,
                 )
                 Text(
-                    text = TempoMarking.forBpm(bpm).uppercase(),
+                    text = TempoMarking.forBpm(bpm),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -349,13 +349,23 @@ private fun TimeSignatureCard(
 
 @Composable
 private fun VolumeCard(volumePercent: Int, onVolumeChange: (Int) -> Unit) {
-    SectionCard(title = stringResource(R.string.metronome_volume)) {
-        Text(
-            text = stringResource(R.string.metronome_volume_percent, volumePercent),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.End),
-        )
+    SectionCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.metronome_volume).uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(R.string.metronome_volume_percent, volumePercent),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         val description = stringResource(R.string.metronome_volume_desc)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.VolumeDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
